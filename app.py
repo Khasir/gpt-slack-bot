@@ -5,32 +5,32 @@ from flask import Flask, request
 from slack_bolt import App
 from slack_bolt.adapter.flask import SlackRequestHandler
 
+from openai_wrapper import Wrapper as GPT
+
 
 logging.basicConfig(level=logging.DEBUG)
 
-app = App(
+slack_app = App(
     token=os.environ.get("SLACK_BOT_TOKEN"),
     signing_secret=os.environ.get("SLACK_SIGNING_SECRET")
 )
-
-@app.event("app_mention")
-def event_test(body, say, logger):
-    logger.info(body)
-    say("What's up?")
-
-@app.event("message")
-def event_test(body, say, logger):
-    logger.info(body)
-    # print("What's up?")
-    # say("What's up?")
-
-# # Start your app
-# if __name__ == "__main__":
-#     app.start(port=int(os.environ.get("PORT", 3000)))
-
 flask_app = Flask(__name__)
-handler = SlackRequestHandler(app)
+handler = SlackRequestHandler(slack_app)
+gpt = GPT()
 
+@slack_app.event("app_mention")
+def event_test(body, say, logger):
+    logger.info(body)
+    text = body['text']
+
+    out = gpt.request()
+    say(out)
+
+# @slack_app.event("message")
+# def event_test(body, say, logger):
+#     logger.info(body)
+#     print("What's up?")
+#     say("What's up?")
 
 @flask_app.route("/", methods=["POST"])
 def verify_url():
@@ -45,8 +45,10 @@ def verify_url():
 
 @flask_app.route("/slack/events", methods=["POST"])
 def slack_events():
-    # print(request.get_json())
     return handler.handle(request)
+
+# if __name__ == "__main__":
+#     app.start(port=int(os.environ.get("PORT", 3000)))
 
 # FLASK_APP=app.py FLASK_ENV=development flask run -p 3000
 # https://github.com/slackapi/bolt-python
