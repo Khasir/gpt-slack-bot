@@ -33,6 +33,13 @@ Human: """ + text + "\nAI:"
 
     say(out)
 
+@slack_app.command("/temp")
+def change_temp(ack, say, command):
+    ack()
+    prev_temp = gpt.temperature
+    gpt.temperature = float(command['text'])
+    say(f"Temperature changed from {prev_temp} to {gpt.temperature}.")
+
 # @slack_app.event("message")
 # def event_test(body, say, logger):
 #     logger.info(body)

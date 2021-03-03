@@ -14,7 +14,7 @@ class Wrapper:
         self.top_p = 1.0
         self.n = 1
         self.echo = False
-        # self.stop = ['\n']
+        self.stop = ['\n']
         # self.stop = []
         self.presence_penalty = 0.0
         self.frequency_penalty = 0.0
@@ -34,13 +34,13 @@ class Wrapper:
                 top_p=self.top_p,
                 n=self.n,
                 echo=self.echo,
-                # stop=self.stop,
+                stop=self.stop,
                 presence_penalty=self.presence_penalty,
                 frequency_penalty=self.frequency_penalty
             )
             self.num_requests += 1
-            response = response['choices'][0]['text'] \
-                + f"\n(responses left: {self.max_requests - self.num_requests})"
+            response = response['choices'][0]['text']
+                # + f"\n(responses left: {self.max_requests - self.num_requests})"
         else:
             response = "The maximum number of requests for today has been reached."
 
